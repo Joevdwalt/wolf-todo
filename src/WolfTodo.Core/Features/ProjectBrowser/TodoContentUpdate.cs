@@ -14,5 +14,3 @@ public sealed record TodoContentUpdate
 
     public ImmutableArray<TodoSubtaskUpdate> Subtasks { get; }
 }
-
-public sealed record TodoSubtaskUpdate(int? SourceLine, string Title, bool IsCompleted);

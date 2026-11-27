@@ -63,3 +63,15 @@ tasks:
     desc: Run the interactive Wolf.Controls gallery in Debug mode.
     cmds:
       - dotnet run --project Wolf.Controls.Examples/Wolf.Controls.Examples.csproj
+
+  lint:
+    desc: Check repository and C# source standards.
+    deps: [lint:repo, lint:source]
+  lint:repo:
+    desc: Check documentation names and .NET configuration.
+    cmds:
+      - pwsh -NoProfile -File src/scripts/lint-repository.ps1
+  lint:source:
+    desc: Check C# filenames, namespaces, and nested classes.
+    cmds:
+      - pwsh -NoProfile -File src/scripts/lint-source.ps1

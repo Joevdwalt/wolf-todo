@@ -54,6 +54,4 @@ public sealed class JsonPlannerCalendarCacheStore(string path) : IPlannerCalenda
             configuration.OAuthClientFile,
             Calendars = configuration.AdditionalCalendarIds.Order(StringComparer.Ordinal).ToArray()
         }))));
-
-    private sealed record Snapshot(int Version, string Key, IReadOnlyDictionary<DateOnly, PlannerCalendarAgenda> Agendas);
 }

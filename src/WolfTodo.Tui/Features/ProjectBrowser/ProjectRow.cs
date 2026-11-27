@@ -10,11 +10,3 @@ public sealed record ProjectRow(
     bool IsSelected,
     ProjectRowKind Kind = ProjectRowKind.Project,
     SavedSidebarView? SavedView = null);
-
-public enum ProjectRowKind
-{
-    All,
-    SavedQuery,
-    Project,
-    Error
-}

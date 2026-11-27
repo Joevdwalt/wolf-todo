@@ -43,12 +43,4 @@ public sealed class WeeklyTimeLogServiceTests
         store.Files.Values.Should().Contain(text => text.Contains("23:45–00:00 · 15m", StringComparison.Ordinal));
         store.Files.Values.Should().Contain(text => text.Contains("00:00–00:15 · 15m", StringComparison.Ordinal));
     }
-
-    private sealed class MemoryStore : IWeeklyTimeLogFileStore
-    {
-        public Dictionary<string, string> Files { get; } = [];
-        public bool FileExists(string path) => Files.ContainsKey(path);
-        public string ReadAllText(string path) => Files[path];
-        public void WriteAllTextAtomically(string path, string contents) => Files[path] = contents;
-    }
 }

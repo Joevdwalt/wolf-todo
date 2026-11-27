@@ -305,6 +305,4 @@ public sealed class FocusedTaskRenderer(
         $"{Shortest(bindings.FilterMode)} SEARCH  {Shortest(bindings.Open)} RUN  " +
         $"{Shortest(bindings.Back)} CLOSE",
         palette.State.Error);
-
-    private sealed record CardLine(IRenderable Renderable, TodoIdentity? ItemIdentity = null);
 }

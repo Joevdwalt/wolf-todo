@@ -12,7 +12,7 @@ rich terminal interface for managing those files interactively.
 
 ## Decision
 
-Build Wolf Todo as a .NET 10 console application.
+Build Wolf Todo as a .NET 11 console application.
 
 Use the `Spectre.Console` library to provide a full-screen, interactive
 terminal user interface. The initial UI is an application shell rather than a
@@ -26,7 +26,7 @@ not change the persistence model defined in the project README.
 
 ### Positive
 
-- .NET 10 provides a current LTS runtime for a new cross-platform application.
+- .NET 11 provides a common runtime for a new cross-platform application.
 - Spectre.Console supplies terminal layout, styling, input, and rendering
   primitives without requiring a graphical UI framework.
 - A full-screen terminal UI offers an interactive experience while retaining a

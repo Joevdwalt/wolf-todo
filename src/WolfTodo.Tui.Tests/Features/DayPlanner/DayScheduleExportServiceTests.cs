@@ -29,15 +29,4 @@ public sealed class DayScheduleExportServiceTests
         result.Succeeded.Should().BeFalse();
         result.Error.Should().Contain("[planner.export]");
     }
-
-    private sealed class FakeStore : IDayScheduleMarkdownFileStore
-    {
-        public string Contents { get; set; } = string.Empty;
-
-        public bool FileExists(string path) => Contents.Length > 0;
-
-        public string ReadAllText(string path) => Contents;
-
-        public void WriteAllTextAtomically(string path, string contents) => Contents = contents;
-    }
 }

@@ -457,10 +457,4 @@ public sealed class ProjectBrowserPresenter(Func<DateOnly>? todayProvider = null
                 (selectedProject.SavedView is null ||
                  selectedProject.SavedView.Query.Matches(item.Todo, project.Title, today))));
     }
-
-    private sealed record VisibleTodo(TodoItem Todo, ImmutableArray<VisibleTodo> Children,
-        bool DirectlyMatches, bool HasMatchingDescendant);
-
-    private sealed record FlattenedTodo(TodoItem Todo, ImmutableArray<TodoTreeSegment> TreePath,
-        bool HasChildren, bool IsCollapsed, bool IsHidden, int? ParentSourceLine);
 }

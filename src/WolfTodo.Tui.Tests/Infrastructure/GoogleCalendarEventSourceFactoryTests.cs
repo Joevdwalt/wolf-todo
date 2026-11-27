@@ -17,7 +17,7 @@ public sealed class GoogleCalendarEventSourceFactoryTests
             (oauthClientFile, cancellationToken) =>
             {
                 invoked = true;
-                return Task.FromResult<IGoogleCalendarEventSource>(new FakeEventSource());
+                return Task.FromResult<IGoogleCalendarEventSource>(new FactoryTestEventSource());
             });
 
         await factory.Invoking(candidate => candidate.CreateAsync("/missing.json", default))
@@ -30,7 +30,7 @@ public sealed class GoogleCalendarEventSourceFactoryTests
     {
         string? capturedPath = null;
         CancellationToken capturedToken = default;
-        var expected = new FakeEventSource();
+        var expected = new FactoryTestEventSource();
         var factory = new GoogleCalendarEventSourceFactory(
             oauthClientFile => true,
             (oauthClientFile, cancellationToken) =>
@@ -46,15 +46,5 @@ public sealed class GoogleCalendarEventSourceFactoryTests
         source.Should().BeSameAs(expected);
         capturedPath.Should().Be("/calendar/oauth.json");
         capturedToken.Should().Be(cancellation.Token);
-    }
-
-    private sealed class FakeEventSource : IGoogleCalendarEventSource
-    {
-        public Task<ImmutableArray<Event>> LoadEventsAsync(
-            string calendarId,
-            DateOnly date,
-            CancellationToken cancellationToken) => Task.FromResult(ImmutableArray<Event>.Empty);
-
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 }

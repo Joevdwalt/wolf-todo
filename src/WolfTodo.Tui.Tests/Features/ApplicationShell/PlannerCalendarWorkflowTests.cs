@@ -59,19 +59,4 @@ public sealed class PlannerCalendarWorkflowTests
             await Task.Delay(10, TestContext.Current.CancellationToken);
         cache.IsRefreshing.Should().BeFalse();
     }
-
-    private sealed class CalendarProvider : IPlannerCalendarAgendaProvider
-    {
-        public ConcurrentBag<DateOnly> Dates { get; } = [];
-
-        public Task<PlannerCalendarAgenda> LoadAsync(GoogleCalendarConfiguration configuration, DateOnly date,
-            CancellationToken cancellationToken)
-        {
-            Dates.Add(date);
-            return Task.FromResult(new PlannerCalendarAgenda(
-                [new PlannerCalendarAllDayItem($"All day {date:yyyy-MM-dd}", PlannerCalendarItemKind.Event)],
-                [new PlannerCalendarMeeting($"Meeting {date:yyyy-MM-dd}", new TimeOnly(9, 0), new TimeOnly(10, 0))],
-                PlannerCalendarSyncState.Ready));
-        }
-    }
 }

@@ -2,29 +2,6 @@ using WolfTodo.Tui.Features.ProjectBrowser;
 
 namespace WolfTodo.Tui.Features.DayPlanner;
 
-public enum PlannerItemType
-{
-    Task,
-    Meeting,
-    CalendarEvent,
-    Pomodoro
-}
-
-public enum PlannerTimeShape
-{
-    Instant,
-    Duration
-}
-
-public enum PlannerIntervalState
-{
-    Instant,
-    Start,
-    Continue,
-    End,
-    StartAndEnd
-}
-
 public sealed record PlannerTimelineItemView(
     PlannerItemType ItemType,
     string Identity,

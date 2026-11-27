@@ -67,15 +67,6 @@ public sealed class SpectreTerminalUiTests
         }
     }
 
-    private sealed class TerminalOutput(TextWriter writer) : IAnsiConsoleOutput
-    {
-        public TextWriter Writer => writer;
-        public bool IsTerminal => true;
-        public int Width => 140;
-        public int Height => 30;
-        public void SetEncoding(System.Text.Encoding encoding) { }
-    }
-
     [Fact]
     public void ShowSplash_applies_the_configured_semantic_colors()
     {

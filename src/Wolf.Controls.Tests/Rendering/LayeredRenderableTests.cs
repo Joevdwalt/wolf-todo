@@ -105,11 +105,4 @@ public sealed class LayeredRenderableTests
             index == 0
                 ? [new Segment(line, style ?? Style.Plain)]
                 : new[] { Segment.LineBreak, new Segment(line, style ?? Style.Plain) }).ToArray());
-
-    private sealed class SegmentsRenderable(params Segment[] segments) : IRenderable
-    {
-        public Measurement Measure(RenderOptions options, int maxWidth) => new(1, maxWidth);
-
-        public IEnumerable<Segment> Render(RenderOptions options, int maxWidth) => segments;
-    }
 }
