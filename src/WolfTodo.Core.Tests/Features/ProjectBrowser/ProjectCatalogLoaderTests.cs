@@ -23,14 +23,4 @@ public sealed class ProjectCatalogLoaderTests
         result.Projects.Select(project => project.Title).Should().Equal("Alpha", "zeta");
         result.Errors.Should().ContainSingle().Which.Path.Should().Be("/missing.md");
     }
-
-    private sealed class FakeProjectFileSystem(
-        IReadOnlyDictionary<string, string> files) : IProjectFileSystem
-    {
-        public bool FileExists(string path) => files.ContainsKey(path);
-
-        public string GetFullPath(string path) => path;
-
-        public string ReadAllText(string path) => files[path];
-    }
 }

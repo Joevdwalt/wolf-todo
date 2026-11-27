@@ -60,24 +60,4 @@ public sealed class MarkdownTodoProjectRepositoryTests
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Contain("Cannot read project file: access denied");
     }
-
-    private sealed class FakeProjectFileSystem(
-        string canonicalPath,
-        IReadOnlyDictionary<string, string> files) : IProjectFileSystem
-    {
-        public bool FileExists(string path) => files.ContainsKey(path);
-
-        public string GetFullPath(string path) => canonicalPath;
-
-        public string ReadAllText(string path) => files[path];
-    }
-
-    private sealed class ThrowingProjectFileSystem : IProjectFileSystem
-    {
-        public bool FileExists(string path) => true;
-
-        public string GetFullPath(string path) => "/canonical/work.md";
-
-        public string ReadAllText(string path) => throw new IOException("access denied");
-    }
 }

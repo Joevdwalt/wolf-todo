@@ -18,7 +18,7 @@ main
 
 Maintainers need the following tools before working on the project:
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) for building
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) for building
   and running the application.
 - [PowerShell](https://learn.microsoft.com/powershell/) for repository scripts.
 - [Task](https://taskfile.dev/) for running the tasks defined in `TaskFile.yml`.
@@ -36,6 +36,11 @@ task --version
 Run repository automation through named tasks declared in `TaskFile.yml`.
 This includes build, test, formatting, linting, generation, and maintenance
 operations. Do not use repository scripts directly as the normal workflow.
+
+Run `task lint` to check the documented standards. Use `task lint:repo` for
+document names, duplicate record numbers, and .NET runner configuration, or
+`task lint:source` for C# type names, file placement, and namespaces. Both
+tasks report the decision record for each violation and exit nonzero on failure.
 
 This repo also uses wtodo cli for task management. If i refer to a task with a
 wt task no, you should invoke this command. Use the skill associacted with wtodo

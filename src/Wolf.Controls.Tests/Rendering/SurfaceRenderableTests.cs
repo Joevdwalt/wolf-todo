@@ -29,11 +29,4 @@ public sealed class SurfaceRenderableTests
         segment.Style.Foreground.Should().Be(Color.Red);
         segment.Style.Background.Should().Be(Color.Green);
     }
-
-    private sealed class SegmentsRenderable(params Segment[] segments) : IRenderable
-    {
-        public Measurement Measure(RenderOptions options, int maxWidth) => new(1, maxWidth);
-
-        public IEnumerable<Segment> Render(RenderOptions options, int maxWidth) => segments;
-    }
 }

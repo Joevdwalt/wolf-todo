@@ -41,13 +41,4 @@ public sealed class LayoutTests
     }
 
     private static IRenderable Content(string value) => new PlainContent(value);
-
-    private sealed class PlainContent(string value) : IRenderable
-    {
-        public Measurement Measure(RenderOptions options, int maxWidth) => new(1, maxWidth);
-        public IEnumerable<Segment> Render(RenderOptions options, int maxWidth) =>
-            value.Split('\n').SelectMany((line, index) => index == 0
-                ? [new Segment(line)]
-                : new[] { Segment.LineBreak, new Segment(line) });
-    }
 }

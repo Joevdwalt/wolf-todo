@@ -474,32 +474,4 @@ public sealed partial class MarkdownTodoProjectReader
 
     [GeneratedRegex("^[-*+]\\s+")]
     private static partial Regex NoteBulletPattern();
-
-    private sealed class TodoBuilder(TodoItem todo)
-    {
-        public TodoItem Todo { get; set; } = todo;
-
-        public int Indent { get; set; }
-
-        public List<TodoBuilder> Subtasks { get; } = [];
-
-        public TodoItem Build() => Todo with
-        {
-            Subtasks = [.. Subtasks.Select(subtask => subtask.Build())]
-        };
-    }
-
-    public sealed record TitleResult(string? Title, int ContentStart, string? Error);
-
-    private sealed record TodoItemResult(TodoItem? Todo, string? Error);
-
-    private sealed record DateResult(DateOnly? Date, string? Token, string? Error);
-
-    private sealed record ScheduleResult(
-        TodoSchedule? Schedule,
-        string? TimeToken,
-        string? DateToken,
-        string? Error);
-
-    private sealed record DurationResult(TimeSpan? Duration, string? Token, string? Error);
 }

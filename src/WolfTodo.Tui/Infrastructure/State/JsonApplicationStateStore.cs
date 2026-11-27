@@ -53,8 +53,4 @@ public sealed class JsonApplicationStateStore(string path) : IApplicationStateSt
             // Session state is best-effort and must not prevent the application from exiting.
         }
     }
-
-    private sealed record PersistedApplicationState(
-        string? SelectedProjectPath,
-        TodoSort? Sort = null);
 }

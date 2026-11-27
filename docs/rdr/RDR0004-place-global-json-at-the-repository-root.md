@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Wolf Todo uses `global.json` to configure .NET 10's Microsoft Testing Platform
+Wolf Todo uses `global.json` to configure .NET 11's Microsoft Testing Platform
 runner for `dotnet test`. The .NET CLI searches for `global.json` from its
 current working directory and continues through ancestor directories. Repository
 tasks and CI run .NET commands from the repository root, while application

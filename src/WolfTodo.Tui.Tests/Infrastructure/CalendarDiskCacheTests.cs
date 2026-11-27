@@ -71,23 +71,6 @@ public sealed class CalendarDiskCacheTests : IDisposable
         cache.IsRefreshing.Should().BeFalse();
     }
 
-    private sealed class Provider : IPlannerCalendarAgendaProvider
-    {
-        public System.Collections.Concurrent.ConcurrentBag<DateOnly> Dates { get; } = [];
-        public bool Fail { get; set; }
-        public bool Empty { get; set; }
-
-        public Task<PlannerCalendarAgenda> LoadAsync(GoogleCalendarConfiguration configuration, DateOnly date,
-            CancellationToken cancellationToken)
-        {
-            Dates.Add(date);
-            if (Fail) throw new IOException("Offline");
-            return Task.FromResult(new PlannerCalendarAgenda([], Empty ? [] :
-                [new PlannerCalendarMeeting("Meeting", new TimeOnly(9, 0), new TimeOnly(10, 0))],
-                PlannerCalendarSyncState.Ready));
-        }
-    }
-
     public void Dispose()
     {
         if (Directory.Exists(root)) Directory.Delete(root, recursive: true);

@@ -244,19 +244,6 @@ public sealed class ApplicationActionCatalog(Func<DateOnly>? todayProvider = nul
                 "Show or hide the selected todo preview", Shortest(bindings.ToggleDetails), availability.Planner.Reason)
     ];
 
-    private sealed record Availability(
-        BrowserAvailability Browser,
-        PlannerAvailability Planner,
-        string? TimerReason,
-        string? PomodoroReason);
-
-    private sealed record BrowserAvailability(
-        string? Reason, string? SelectedReason, string? MarkedReason, string? RollReason, string? CreateReason);
-
-    private sealed record PlannerAvailability(
-        string? Reason, string? CreateReason, string? SelectedReason, string? AssignReason,
-        string? ExportReason, string? DayReason);
-
     private static CommandPaletteItem Item(
         ApplicationActionId action,
         string group,
@@ -268,5 +255,4 @@ public sealed class ApplicationActionCatalog(Func<DateOnly>? todayProvider = nul
 
     private static string Shortest(System.Collections.Immutable.ImmutableArray<KeyGesture> gestures) =>
         TuiKeyBindings.ShortestDisplayName(gestures);
-
 }

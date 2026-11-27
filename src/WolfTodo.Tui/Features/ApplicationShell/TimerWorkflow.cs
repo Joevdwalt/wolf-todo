@@ -397,6 +397,4 @@ public sealed class TimerWorkflow(
             : isTodosTabActive
                 ? state with { Browser = state.Browser with { Error = error } }
                 : state with { Planner = state.Planner with { Error = error } };
-
-    private sealed record TimerTarget(TodoIdentity TodoIdentity, string ProjectTitle, string TodoTitle, TimeSpan? Duration);
 }
