@@ -66,7 +66,7 @@ tasks:
 
   lint:
     desc: Check repository and C# source standards.
-    deps: [lint:repo, lint:source]
+    deps: [lint:repo, lint:source, lint:tests]
   lint:repo:
     desc: Check documentation names and .NET configuration.
     cmds:
@@ -75,3 +75,7 @@ tasks:
     desc: Check C# filenames, namespaces, and nested classes.
     cmds:
       - pwsh -NoProfile -File src/scripts/lint-source.ps1
+  lint:tests:
+    desc: Check unit-test scope and filesystem boundaries.
+    cmds:
+      - dotnet run --project src/WolfTodo.TestLint/WolfTodo.TestLint.csproj -- lint
