@@ -570,3 +570,7 @@ sibling relationships are not interrupted.
 ## AI Guidance
 
 AGENTS.md files or related files should reference this file for guidence on how to build the application. 
+
+### Test boundary lint
+
+`task lint:tests` analyzes every `.Tests.csproj` with Roslyn and MSBuild. It warns once per xUnit test that directly calls `TuiApplication.Run()` (WTTEST001, ADR0014) and errors for each direct `System.IO.File` or `System.IO.Directory` method call and each `System.IO.FileStream` construction (WTTEST002, RDR0003). Warnings alone succeed; any boundary error or unit-test project load/compile failure fails. `task lint` includes this check.
