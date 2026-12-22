@@ -12,13 +12,6 @@ storage model central to implementation decisions.
 
 Do not over elaborate on a point. Write documentation in a compact but still readable way. Also review for duplicate or irrelavant docs that still exist and update
 
-## Repository Layout
-
-- `src/`: application source code.
-- `docs/adr/`: architectural decision records.
-- `docs/plans/`: AI-generated implementation plans.
-- `docs/spec/`: functional specifications.
-
 ## Working Conventions
 
 - Place source code in `src/` and documentation in the appropriate `docs/`
