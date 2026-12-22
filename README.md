@@ -317,8 +317,9 @@ task install-tui
 ```
 
 On macOS and Linux this creates `~/.local/bin/wtodo-tui`, linked to a
-framework-dependent Release publish in the platform user-data directory. On
-Windows it creates `%USERPROFILE%\bin\wtodo-tui.cmd`. The task warns when the
+self-contained Release build in the platform user-data directory, so running it
+does not need an installed .NET runtime. Builds made with Homebrew's .NET SDK
+still use Homebrew's `brotli` and `zstd` libraries. On Windows it creates `%USERPROFILE%\bin\wtodo-tui.cmd`. The task warns when the
 launcher directory is not already on `PATH`. Set `WTODO_INSTALL_DIR` or
 `WTODO_LINK_DIR` to override either location before running the task. Re-run
 the task after updating Wolf Todo to replace the published application.
@@ -339,7 +340,8 @@ task install-cli
 
 This creates `~/.local/bin/wtodo` on macOS and Linux or
 `%USERPROFILE%\bin\wtodo.cmd` on Windows. Set `WTODO_CLI_INSTALL_DIR` or
-`WTODO_LINK_DIR` to override the publish or launcher directory.
+`WTODO_LINK_DIR` to override the publish or launcher directory. The CLI is also
+installed as a self-contained build.
 
 Create one task by configured project title or absolute configured path:
 
