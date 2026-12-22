@@ -49,8 +49,9 @@ New-Item -ItemType Directory -Path $LinkDirectory -Force | Out-Null
 dotnet publish $project `
     --configuration Release `
     --output $InstallDirectory `
-    --self-contained false `
-    -p:UseAppHost=true
+    --use-current-runtime `
+    --self-contained true `
+    -p:PublishSingleFile=true
 
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
