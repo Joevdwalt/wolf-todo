@@ -59,6 +59,8 @@ public sealed class ApplicationActionCatalog(Func<DateOnly>? todayProvider = nul
                 "Return to the previous view", Shortest(bindings.Back)),
             Item(ApplicationActionId.FocusEdit, "Focus", "Edit highlighted task",
                 "Edit fields, notes, schedule, and subtasks", Shortest(bindings.EditTodoContent)),
+            Item(ApplicationActionId.FocusAddSubtask, "Focus", "Add subtask",
+                "Add a subtask under the highlighted task", Shortest(bindings.CreateTodo)),
             Item(ApplicationActionId.FocusEditExternal, "Focus", "Edit in $EDITOR",
                 "Open the highlighted task in its Markdown source", Shortest(bindings.EditTodoExternal)),
             Item(ApplicationActionId.FocusToggleCompleted, "Focus", "Toggle highlighted task",

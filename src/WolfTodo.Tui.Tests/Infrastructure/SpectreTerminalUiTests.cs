@@ -159,6 +159,33 @@ public sealed class SpectreTerminalUiTests
             .And.NotContain("LINK: " + TaskLinkCode.Generate(rootIdentity.ProjectPath, rootIdentity.SourceLine));
     }
 
+    [Theory]
+    [InlineData(120, 30, "wolf")]
+    [InlineData(44, 16, "wolf")]
+    [InlineData(44, 16, "mono")]
+    public void ShowFocusedTask_renders_the_add_subtask_prompt_and_footer(int width, int height, string preset)
+    {
+        var root = new TodoItem(3, false, null, "Workshop", null, [], null, null, string.Empty, [], []);
+        var identity = new TodoIdentity("/work.md", 3);
+        var state = FocusedTaskState.Create(identity, root) with
+        {
+            SubtaskPrompt = new AddSubtaskPromptState(
+                Wolf.Controls.TextBox.TextBoxState.Create("ADD SUBTASK", true, "Slides", true), identity, root)
+        };
+        var view = new FocusedTaskPresenter().CreateView(
+            new ProjectCatalog([new TodoProject("Work", "/work.md", [root])], []), state)!;
+        StartRecording(width, height);
+
+        new SpectreTerminalUi(() => width, () => height).ShowFocusedTask(view, DefaultBindings,
+            preset == "mono" ? TuiThemes.Mono : TuiThemes.Wolf);
+        var output = RecordedText();
+
+        output.Should().Contain("Under: Workshop").And.Contain("Slides")
+            .And.Contain("Enter ADD").And.Contain("a ADD SUBTASK");
+        output.TrimEnd().Split('\n').Length.Should().BeLessThanOrEqualTo(height);
+        output.Should().Contain("Under: Workshop".PadRight(width));
+    }
+
     [Fact]
     public void ShowFocusedTask_renders_the_active_content_editor()
     {

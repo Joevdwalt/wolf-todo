@@ -464,6 +464,54 @@ public sealed partial class ProjectTodoMutationService(
         }
     }
 
+    /// <summary>Appends one open subtask as the last direct child of an existing todo.</summary>
+    public TodoMutationResult AddSubtask(string path, TodoItem expected, string title)
+    {
+        if (string.IsNullOrWhiteSpace(title) || title.IndexOfAny(['\r', '\n']) >= 0)
+        {
+            return TodoMutationResult.Failure("Subtask titles must not be empty or multiline.");
+        }
+
+        try
+        {
+            var contents = fileSystem.ReadAllText(path);
+            var parsed = reader.Parse(path, contents);
+            if (parsed.Project is null)
+            {
+                return TodoMutationResult.Failure(parsed.Error ?? "Project cannot be parsed.");
+            }
+
+            var current = TodoTree.Enumerate(parsed.Project.Todos)
+                .SingleOrDefault(todo => todo.SourceLine == expected.SourceLine);
+            if (current is null || !SameTree(current, expected))
+            {
+                return TodoMutationResult.Failure(
+                    "The todo changed on disk. Reload it before adding a subtask.");
+            }
+
+            var lines = SplitLines(contents);
+            var parentIndex = expected.SourceLine - 1;
+            var parentIndent = LeadingWhitespace(lines[parentIndex]);
+            var childIndent = current.Subtasks.Length == 0
+                ? parentIndent + "  "
+                : LeadingWhitespace(lines[current.Subtasks[^1].SourceLine - 1]);
+            var insertionIndex = FindTodoBlockEnd(lines, parentIndex, parentIndent.Length);
+            while (string.IsNullOrWhiteSpace(lines[insertionIndex - 1]))
+            {
+                insertionIndex--;
+            }
+
+            lines.Insert(insertionIndex, $"{childIndent}- [ ] {title.Trim()}");
+            Write(path, lines, DetectNewline(contents), contents.EndsWith('\n'));
+            return TodoMutationResult.Success(expected.SourceLine);
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            return TodoMutationResult.Failure($"Cannot update project: {exception.Message}");
+        }
+    }
+
     public TodoMutationResult Create(string path, TodoUpdate update)
         => Create(path, new TodoTaskUpdate(update, new TodoContentUpdate(string.Empty, [])));
 

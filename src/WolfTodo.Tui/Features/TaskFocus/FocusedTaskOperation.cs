@@ -4,6 +4,7 @@ public enum FocusedTaskOperation
 {
     None,
     Update,
+    AddSubtask,
     ToggleCompleted,
     EditExternal,
     Exit

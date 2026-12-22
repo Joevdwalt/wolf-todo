@@ -28,6 +28,7 @@ public sealed class ApplicationPaletteDispatcher(
         {
             [ApplicationActionId.ExitTaskFocus] = FocusedTaskAction.Exit,
             [ApplicationActionId.FocusEdit] = FocusedTaskAction.Edit,
+            [ApplicationActionId.FocusAddSubtask] = FocusedTaskAction.AddSubtask,
             [ApplicationActionId.FocusEditExternal] = FocusedTaskAction.EditExternal,
             [ApplicationActionId.FocusToggleCompleted] = FocusedTaskAction.ToggleCompleted
         };

@@ -60,7 +60,7 @@ public sealed class ApplicationInputDispatcher(
         }
 
         var featureCapturesInput = state.FocusedTask is not null
-            ? state.FocusedTask.Editor is not null
+            ? state.FocusedTask.CapturesInput
             : state.Tabs.ActiveTab.Value == "todos"
                 ? state.Browser.IsFilterMode || state.Browser.IsSortMode ||
                   state.Browser.Editor is not null || state.Browser.BulkEditor is not null

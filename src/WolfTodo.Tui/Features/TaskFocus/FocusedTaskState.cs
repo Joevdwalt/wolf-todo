@@ -11,6 +11,10 @@ public sealed record FocusedTaskState(
 {
     public TodoTaskEditorState? Editor { get; init; }
 
+    public AddSubtaskPromptState? SubtaskPrompt { get; init; }
+
+    public bool CapturesInput => Editor is not null || SubtaskPrompt is not null;
+
     public string? Error { get; init; }
 
     public string? StatusMessage { get; init; }

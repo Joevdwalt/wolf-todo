@@ -37,6 +37,23 @@ public sealed class ApplicationActionCatalogTests
     }
 
     [Fact]
+    public void Create_shows_the_configured_create_binding_for_adding_a_focus_subtask()
+    {
+        var todo = new TodoItem(3, false, null, "Task", null, [], null, null, "", [], []);
+        var project = new TodoProject("Work", "/todos/work.md", [todo]);
+        var view = new FocusedTaskPresenter().CreateView(new ProjectCatalog([project], []),
+            FocusedTaskState.Create(new TodoIdentity(project.Path, 3), todo))!;
+        var defaults = TuiKeyBindings.CreateDefaults(":q");
+        var bindings = defaults with { CreateTodo = defaults.FocusTask };
+
+        var item = new ApplicationActionCatalog().Create(true, null, null, bindings, focusedTask: view)
+            .Single(candidate => candidate.Action == ApplicationActionId.FocusAddSubtask);
+
+        item.IsEnabled.Should().BeTrue();
+        item.Binding.Should().Be("f");
+    }
+
+    [Fact]
     public void Create_exposes_contextual_single_and_multiday_navigation_actions()
     {
         var date = new DateOnly(2026, 9, 4);

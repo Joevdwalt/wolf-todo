@@ -13,6 +13,7 @@ public enum ApplicationActionId
     FocusSelectedTask,
     ExitTaskFocus,
     FocusEdit,
+    FocusAddSubtask,
     FocusEditExternal,
     FocusToggleCompleted,
     NextTab,
