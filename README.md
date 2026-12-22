@@ -126,6 +126,11 @@ title = "@yesterday"
 query = "scheduled:t-1"
 order = "scheduled asc"
 
+[[sidebar.items]]
+title = "@unscheduled"
+query = "scheduled:none"
+order = "priority desc"
+
 [keybindings]
 quit = ":q"
 toggle_completed = ":completed"
@@ -433,7 +438,8 @@ use `field:value` syntax. Supported fields are `scheduled`, `tag`, `project`,
 `text`, and `priority`. Scheduled values accept ISO dates and the editor's
 relative expressions (`t`, `t-1`, `t+1`, `w+1`, `mon`, `monday`) plus `<`,
 `<=`, `>`, and `>=`;
-for example `scheduled:<t` finds overdue work. Orders are `source`, `name`,
+for example `scheduled:<t` finds overdue work. `scheduled:none` finds tasks
+where neither the task nor any ancestor is scheduled. Orders are `source`, `name`,
 `scheduled`, `tags`, `file`, or `priority`, optionally followed by `asc` or
 `desc`. Saved views appear below `All` in configuration order, aggregate all
 projects, and show eligible recursive subtasks beneath a matching task. The live `/` filter

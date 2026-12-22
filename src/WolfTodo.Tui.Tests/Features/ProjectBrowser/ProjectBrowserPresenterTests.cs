@@ -260,6 +260,49 @@ public sealed class ProjectBrowserPresenterTests
     }
 
     [Fact]
+    public void CreateView_unscheduled_view_excludes_subtasks_of_scheduled_todos_from_rows_and_count()
+    {
+        var today = new DateOnly(2026, 7, 22);
+        SavedTodoQuery.TryParse("scheduled:none", out var query, out _).Should().BeTrue();
+        var view = new SavedSidebarView(
+            "@unscheduled",
+            query,
+            new TodoSort(TodoSortProperty.Priority, TodoSortDirection.Descending));
+        var scheduled = ScheduledTodo("Scheduled parent", today, 8) with
+        {
+            SourceLine = 1,
+            Subtasks =
+            [
+                Todo("Inherited child") with
+                {
+                    SourceLine = 2,
+                    Subtasks = [Todo("Inherited grandchild") with { SourceLine = 3 }]
+                }
+            ]
+        };
+        var low = Todo("Low parent") with
+        {
+            SourceLine = 4,
+            Subtasks = [Todo("Undated child") with { SourceLine = 5 }]
+        };
+        var high = Todo("High") with { SourceLine = 6, Priority = TodoPriority.High };
+        var done = Todo("Done", completed: true) with { SourceLine = 7 };
+        var catalog = new ProjectCatalog([Project("Alpha", scheduled, low, high, done)], []);
+        var state = BrowserState.Initial with { ProjectIndex = 1 };
+        var queryPresenter = new ProjectBrowserPresenter(() => today);
+
+        var hidden = queryPresenter.CreateView(catalog, state, [view]);
+        var shown = queryPresenter.CreateView(catalog, state with { ShowCompleted = true }, [view]);
+
+        hidden.Projects[1].ActiveCount.Should().Be(3);
+        hidden.Todos.Where(row => row.Todo is not null).Select(row => row.Todo!.Title)
+            .Should().Equal("High", "Low parent", "Undated child");
+        shown.Projects[1].ActiveCount.Should().Be(3);
+        shown.Todos.Where(row => row.Todo is not null).Select(row => row.Todo!.Title)
+            .Should().Equal("High", "Low parent", "Undated child", "Done");
+    }
+
+    [Fact]
     public void CreateView_intersects_a_saved_query_with_the_live_slash_filter()
     {
         var today = new DateOnly(2026, 7, 22);

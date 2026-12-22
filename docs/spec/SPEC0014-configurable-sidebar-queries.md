@@ -27,7 +27,8 @@ Queries contain whitespace-separated `field:value` terms combined with AND.
 Supported fields are:
 
 - `scheduled`: ISO or relative scheduled date, optionally prefixed by `<`,
-  `<=`, `>`, `>=`, or `=`;
+  `<=`, `>`, `>=`, or `=`; or `none` (without a range operator) for tasks where
+  neither the task nor any ancestor is scheduled;
 - `tag`: an exact tag, with an optional leading `#`;
 - `project`: a case-insensitive project-title substring;
 - `text`: a case-insensitive title, reference, section, or tag substring; and
@@ -80,5 +81,7 @@ optionally followed by `asc` or `desc`. Ascending is the default.
 8. `/` narrows the saved view while keeping matching rows' eligible descendants
    and ancestor paths; no search matches produces no todo rows.
 9. Context descendants do not increase the direct-match sidebar count.
-10. Invalid fields, date expressions, orders, duplicate titles, and the reserved
+10. `scheduled:none` shows and counts unscheduled tasks, excluding undated
+    subtasks of a scheduled task.
+11. Invalid fields, date expressions, orders, duplicate titles, and the reserved
     `All` title fail configuration loading with a useful error.

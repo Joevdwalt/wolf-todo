@@ -175,21 +175,29 @@ public sealed class TomlApplicationConfigurationLoaderTests
             title = "@yesterday"
             query = "scheduled:t-1"
             order = "scheduled desc"
+
+            [[sidebar.items]]
+            title = "@unscheduled"
+            query = "scheduled:none"
+            order = "priority desc"
             """);
 
         var items = loader.Load().SidebarItems;
-        items.Select(item => item.Title).Should().Equal("@today", "@yesterday");
+        items.Select(item => item.Title).Should().Equal("@today", "@yesterday", "@unscheduled");
         items[0].Query.Source.Should().Be("scheduled:t");
         var item = items[1];
 
         item.Title.Should().Be("@yesterday");
         item.Query.Source.Should().Be("scheduled:t-1");
         item.Order.Should().Be(new TodoSort(TodoSortProperty.Schedule, TodoSortDirection.Descending));
+        items[2].Query.Source.Should().Be("scheduled:none");
+        items[2].Order.Should().Be(new TodoSort(TodoSortProperty.Priority, TodoSortDirection.Descending));
     }
 
     [Theory]
     [InlineData("title = \"All\"\nquery = \"scheduled:t-1\"\norder = \"scheduled asc\"", "*duplicated or reserved*")]
     [InlineData("title = \"@bad\"\nquery = \"due:t-1\"\norder = \"scheduled asc\"", "*query*field*not supported*")]
+    [InlineData("title = \"@bad\"\nquery = \"scheduled:<none\"\norder = \"scheduled asc\"", "*'none' cannot be used with*")]
     [InlineData("title = \"@bad\"\nquery = \"scheduled:t-1\"\norder = \"random\"", "*order must be*")]
     public void Load_rejects_invalid_saved_sidebar_items(string item, string expectedMessage)
     {
