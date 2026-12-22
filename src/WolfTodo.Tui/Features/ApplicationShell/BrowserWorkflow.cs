@@ -46,12 +46,12 @@ public sealed class BrowserWorkflow(
             ? presenter.CreateView(catalog, state.Browser, configuration.SidebarItems)
             : null;
         var expectedCatalog = catalog;
-        catalog = catalogLoader.Load(configuration.ProjectFiles);
+        (state, catalog) = Reload(state, catalog, configuration);
         var result = ApplyOperation(transition, expectedCatalog, mutationService, todayProvider());
         state = state with { Browser = ApplyMutationResult(state.Browser, transition, result) };
         if (result.Succeeded)
         {
-            catalog = catalogLoader.Load(configuration.ProjectFiles);
+            (state, catalog) = Reload(state, catalog, configuration);
             if (before is not null && transition.TodoIdentity is { } identity)
             {
                 var after = presenter.CreateView(catalog, state.Browser, configuration.SidebarItems);
@@ -83,7 +83,6 @@ public sealed class BrowserWorkflow(
         return state with
         {
             Error = result.Error,
-            CollapsedTodos = [], ResultCollapsedTodos = [], ResultCollapseContext = null,
             Editor = null,
             PendingTodoSelection = selection,
             MarkedTodos = [],
@@ -126,7 +125,7 @@ public sealed class BrowserWorkflow(
             return (state with { Browser = state.Browser with { Error = result.Error } }, catalog);
         }
 
-        catalog = catalogLoader.Load(configuration.ProjectFiles);
+        (state, catalog) = Reload(state, catalog, configuration);
         return (state with
         {
             Browser = state.Browser with
@@ -139,7 +138,6 @@ public sealed class BrowserWorkflow(
                     ? new TodoIdentity(target.Path, sourceLine)
                     : null,
                 Error = null,
-                CollapsedTodos = [], ResultCollapsedTodos = [], ResultCollapseContext = null,
                 MarkedTodos = [],
                 MarkedTodoSnapshots = ImmutableDictionary<TodoIdentity, TodoItem>.Empty,
                 BulkEditor = null,
@@ -196,14 +194,13 @@ public sealed class BrowserWorkflow(
             }, catalog);
         }
 
-        catalog = catalogLoader.Load(configuration.ProjectFiles);
+        (state, catalog) = Reload(state, catalog, configuration);
         return (state with
         {
             Browser = state.Browser with
             {
                 TodoIndex = 0,
                 PendingTodoSelection = null,
-                CollapsedTodos = [], ResultCollapsedTodos = [], ResultCollapseContext = null,
                 MarkedTodos = [],
                 MarkedTodoSnapshots = ImmutableDictionary<TodoIdentity, TodoItem>.Empty,
                 BulkEditor = null,
@@ -233,7 +230,7 @@ public sealed class BrowserWorkflow(
         }
 
         var expectedCatalog = catalog;
-        catalog = catalogLoader.Load(configuration.ProjectFiles);
+        (state, catalog) = Reload(state, catalog, configuration);
 
         var succeeded = new HashSet<TodoIdentity>();
         var failures = new List<string>();
@@ -254,7 +251,7 @@ public sealed class BrowserWorkflow(
 
         if (succeeded.Count > 0)
         {
-            catalog = catalogLoader.Load(configuration.ProjectFiles);
+            (state, catalog) = Reload(state, catalog, configuration);
         }
 
         var remaining = state.Browser.MarkedTodos.Except(succeeded).ToImmutableHashSet();
@@ -283,9 +280,7 @@ public sealed class BrowserWorkflow(
                         },
                 Error = error,
                 StatusMessage = error is null ? successText : null,
-                PendingTodoSelection = null,
-                CollapsedTodos = succeeded.Count > 0 ? [] : state.Browser.CollapsedTodos,
-                ResultCollapseContext = succeeded.Count > 0 ? null : state.Browser.ResultCollapseContext
+                PendingTodoSelection = null
             }
         }, catalog);
     }
@@ -325,7 +320,7 @@ public sealed class BrowserWorkflow(
 
         if (result.Started)
         {
-            catalog = catalogLoader.Load(configuration.ProjectFiles);
+            (state, catalog) = Reload(state, catalog, configuration);
         }
 
         return (state with
@@ -333,8 +328,6 @@ public sealed class BrowserWorkflow(
             Browser = state.Browser with
             {
                 PendingTodoSelection = null,
-                CollapsedTodos = result.Started ? [] : state.Browser.CollapsedTodos,
-                ResultCollapseContext = result.Started ? null : state.Browser.ResultCollapseContext,
                 Error = result.Error,
                 MarkedTodos = result.Started ? [] : state.Browser.MarkedTodos,
                 MarkedTodoSnapshots = result.Started
@@ -389,4 +382,10 @@ public sealed class BrowserWorkflow(
         };
     }
 
+    private (ApplicationState State, ProjectCatalog Catalog) Reload(
+        ApplicationState state, ProjectCatalog catalog, ApplicationConfiguration configuration)
+    {
+        var reloaded = catalogLoader.Load(configuration.ProjectFiles);
+        return (state.FollowCatalog(catalog, reloaded), reloaded);
+    }
 }

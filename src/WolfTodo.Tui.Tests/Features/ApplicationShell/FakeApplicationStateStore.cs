@@ -15,13 +15,14 @@ namespace WolfTodo.Tui.Tests.Features.ApplicationShell;
 
 internal sealed class FakeApplicationStateStore(
     string? selectedProjectPath,
-    TodoSort? sort = null) : IApplicationStateStore
+    TodoSort? sort = null,
+    ApplicationSessionState? session = null) : IApplicationStateStore
 {
     public ApplicationSessionState? SavedState { get; private set; }
 
     public string? SavedProjectPath => SavedState?.SelectedProjectPath;
 
-    public ApplicationSessionState Load() => new(selectedProjectPath, sort ?? TodoSort.Source);
+    public ApplicationSessionState Load() => session ?? new(selectedProjectPath, sort ?? TodoSort.Source);
 
     public void Save(ApplicationSessionState state) => SavedState = state;
 }

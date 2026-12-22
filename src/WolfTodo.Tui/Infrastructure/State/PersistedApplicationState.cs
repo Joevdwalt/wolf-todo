@@ -6,4 +6,5 @@ namespace WolfTodo.Tui.Infrastructure.State;
 
 internal sealed record PersistedApplicationState(
     string? SelectedProjectPath,
-    TodoSort? Sort = null);
+    TodoSort? Sort = null,
+    JsonElement? CollapsedTodos = null);

@@ -610,6 +610,31 @@ public sealed class TuiApplicationTests
     }
 
     [Fact]
+    public void Run_restores_collapsed_todos_after_lines_shift_between_runs()
+    {
+        var fileSystem = new MutableProjectFileSystem(
+            "/todos/project.md", "# Work\n\n- [ ] Parent\n  - [ ] Child\n");
+        var firstStore = new FakeApplicationStateStore("/todos/project.md");
+        CreateApplication(
+            new FixedConfigurationLoader(),
+            new FakeTerminal(Key('x'), Key('c'), Key(':'), Key('q'), Key(ConsoleKey.Enter)),
+            firstStore,
+            projectFileSystem: fileSystem).Run();
+        fileSystem.Contents = "# Work\n\n- [ ] New\n- [ ] Parent\n  - [ ] Child\n";
+        var terminal = new FakeTerminal(Key('x'), Key(':'), Key('q'), Key(ConsoleKey.Enter));
+
+        CreateApplication(
+            new FixedConfigurationLoader(),
+            terminal,
+            new FakeApplicationStateStore(null, session: firstStore.SavedState),
+            projectFileSystem: fileSystem).Run();
+
+        firstStore.SavedState!.CollapsedTodos.Should().ContainSingle();
+        terminal.BrowserViews.First().State.CollapsedTodos.Should().ContainSingle()
+            .Which.Should().Be(new TodoIdentity("/todos/project.md", 4));
+    }
+
+    [Fact]
     public void Run_saves_the_selected_project_when_exiting()
     {
         var stateStore = new FakeApplicationStateStore(null);

@@ -1,3 +1,4 @@
+using WolfTodo.Core.Features.ProjectBrowser;
 using WolfTodo.Tui.Features.Commands;
 using WolfTodo.Tui.Features.TaskFocus;
 using WolfTodo.Tui.Features.TaskLinks;
@@ -28,6 +29,9 @@ public sealed record ApplicationState(TabHostState Tabs, BrowserState Browser)
     public RuntimeReloadStatus? ReloadStatus { get; init; }
 
     public FocusedTaskState? FocusedTask { get; init; }
+
+    public ApplicationState FollowCatalog(ProjectCatalog previous, ProjectCatalog current) =>
+        this with { Browser = CollapsedTodoTracker.Remap(Browser, previous, current) };
 
     public static ApplicationState CreateInitial(TabHostState tabs) => new(tabs, BrowserState.Initial);
 }

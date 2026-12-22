@@ -38,7 +38,7 @@ public sealed class FocusedTaskWorkflow(
             return (Failure(state, "Todo writing is unavailable."), catalog);
         }
 
-        catalog = catalogLoader.Load(configuration.ProjectFiles);
+        (state, catalog) = Reload(state, catalog, configuration);
         var result = transition.Operation switch
         {
             FocusedTaskOperation.Update when transition.Update is not null => mutationService.UpdateTask(
@@ -56,9 +56,8 @@ public sealed class FocusedTaskWorkflow(
             return (Failure(state, result.Error ?? "The focused task could not be updated."), catalog);
         }
 
-        catalog = catalogLoader.Load(configuration.ProjectFiles);
+        (state, catalog) = Reload(state, catalog, configuration);
         var focus = state.FocusedTask!;
-        state = state with { Browser = state.Browser with { CollapsedTodos = [], ResultCollapsedTodos = [], ResultCollapseContext = null } };
         var updatedIdentity = result.SourceLine is { } line
             ? new TodoIdentity(transition.Identity.ProjectPath, line)
             : transition.Identity;
@@ -109,9 +108,8 @@ public sealed class FocusedTaskWorkflow(
             return (Failure(state, result.Error ?? "The focused task could not be moved."), catalog);
         }
 
-        catalog = catalogLoader.Load(configuration.ProjectFiles);
+        (state, catalog) = Reload(state, catalog, configuration);
         var identity = new TodoIdentity(target.Path, result.SourceLine.Value);
-        state = state with { Browser = state.Browser with { CollapsedTodos = [], ResultCollapsedTodos = [], ResultCollapseContext = null } };
         var moved = TodoTree.FindBySourceLine(catalog, identity.ProjectPath, identity.SourceLine);
         if (moved is null)
         {
@@ -153,8 +151,7 @@ public sealed class FocusedTaskWorkflow(
 
         if (result.Started)
         {
-            catalog = catalogLoader.Load(configuration.ProjectFiles);
-            state = state with { Browser = state.Browser with { CollapsedTodos = [], ResultCollapsedTodos = [], ResultCollapseContext = null } };
+            (state, catalog) = Reload(state, catalog, configuration);
         }
 
         return result.Error is null
@@ -174,4 +171,10 @@ public sealed class FocusedTaskWorkflow(
         }
     };
 
+    private (ApplicationState State, ProjectCatalog Catalog) Reload(
+        ApplicationState state, ProjectCatalog catalog, ApplicationConfiguration configuration)
+    {
+        var reloaded = catalogLoader.Load(configuration.ProjectFiles);
+        return (state.FollowCatalog(catalog, reloaded), reloaded);
+    }
 }

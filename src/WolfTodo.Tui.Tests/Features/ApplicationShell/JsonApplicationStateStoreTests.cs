@@ -41,8 +41,7 @@ public sealed class JsonApplicationStateStoreTests : IDisposable
 
         store.Load().Should().Be(ApplicationSessionState.Initial);
 
-        Directory.CreateDirectory(directory);
-        File.WriteAllText(Path.Combine(directory, "state.json"), "not json");
+        WriteState("not json");
 
         store.Load().Should().Be(ApplicationSessionState.Initial);
     }
@@ -50,10 +49,7 @@ public sealed class JsonApplicationStateStoreTests : IDisposable
     [Fact]
     public void Load_reads_legacy_path_only_state_with_source_sorting()
     {
-        Directory.CreateDirectory(directory);
-        File.WriteAllText(
-            Path.Combine(directory, "state.json"),
-            "{\"SelectedProjectPath\":\"/projects/work.md\"}");
+        WriteState("{\"SelectedProjectPath\":\"/projects/work.md\"}");
 
         var result = CreateStore().Load();
 
@@ -64,10 +60,7 @@ public sealed class JsonApplicationStateStoreTests : IDisposable
     [Fact]
     public void Load_preserves_existing_numeric_sort_property_values()
     {
-        Directory.CreateDirectory(directory);
-        File.WriteAllText(
-            Path.Combine(directory, "state.json"),
-            "{\"SelectedProjectPath\":\"/projects/work.md\"," +
+        WriteState("{\"SelectedProjectPath\":\"/projects/work.md\"," +
             "\"Sort\":{\"Property\":4,\"Direction\":1}}");
 
         var result = CreateStore().Load();
@@ -78,10 +71,7 @@ public sealed class JsonApplicationStateStoreTests : IDisposable
     [Fact]
     public void Load_maps_the_legacy_start_date_sort_position_to_schedule()
     {
-        Directory.CreateDirectory(directory);
-        File.WriteAllText(
-            Path.Combine(directory, "state.json"),
-            "{\"Sort\":{\"Property\":2,\"Direction\":0}}");
+        WriteState("{\"Sort\":{\"Property\":2,\"Direction\":0}}");
 
         var result = CreateStore().Load();
 
@@ -91,10 +81,7 @@ public sealed class JsonApplicationStateStoreTests : IDisposable
     [Fact]
     public void Load_keeps_the_project_and_defaults_an_unknown_sort()
     {
-        Directory.CreateDirectory(directory);
-        File.WriteAllText(
-            Path.Combine(directory, "state.json"),
-            "{\"SelectedProjectPath\":\"/projects/work.md\"," +
+        WriteState("{\"SelectedProjectPath\":\"/projects/work.md\"," +
             "\"Sort\":{\"Property\":999,\"Direction\":0}}");
 
         var result = CreateStore().Load();
@@ -103,12 +90,43 @@ public sealed class JsonApplicationStateStoreTests : IDisposable
         result.Sort.Should().Be(TodoSort.Source);
     }
 
+    [Fact]
+    public void Save_and_load_round_trip_collapsed_todos()
+    {
+        var store = CreateStore();
+        var key = new CollapsedTodoKey("/projects/work.md", "abc123");
+
+        store.Save(ApplicationSessionState.Initial with { CollapsedTodos = [key] });
+
+        store.Load().CollapsedTodos.Should().ContainSingle().Which.Should().Be(key);
+    }
+
+    [Theory]
+    [InlineData("\"invalid\"")]
+    [InlineData("[42]")]
+    [InlineData("[null, {\"ProjectPath\":\"/projects/work.md\"}]")]
+    public void Load_ignores_invalid_collapsed_todos_and_keeps_the_project(string collapsed)
+    {
+        WriteState("{\"SelectedProjectPath\":\"/projects/work.md\",\"CollapsedTodos\":" + collapsed + "}");
+
+        var result = CreateStore().Load();
+
+        result.SelectedProjectPath.Should().Be("/projects/work.md");
+        result.CollapsedTodos.Should().BeEmpty();
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(directory))
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    private void WriteState(string contents)
+    {
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(Path.Combine(directory, "state.json"), contents);
     }
 
     private JsonApplicationStateStore CreateStore() =>

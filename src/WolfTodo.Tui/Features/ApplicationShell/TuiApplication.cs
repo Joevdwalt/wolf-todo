@@ -217,7 +217,8 @@ public sealed class TuiApplication
         {
             ProjectIndex = initialProjectIndex,
             Focus = BrowserFocus.Todos,
-            Sort = session.Sort
+            Sort = session.Sort,
+            CollapsedTodos = CollapsedTodoTracker.Resolve(session.CollapsedTodos, catalog)
         };
         var state = new ApplicationState(TabHostState.CreateInitial(Tabs), browserState)
         {
@@ -297,7 +298,10 @@ public sealed class TuiApplication
         {
             applicationStateStore.Save(new ApplicationSessionState(
                 selectedProjectPath,
-                state.Browser.Sort));
+                state.Browser.Sort)
+            {
+                CollapsedTodos = CollapsedTodoTracker.ToKeys(state.Browser.CollapsedTodos, catalog)
+            });
             runtimeMonitor.Dispose();
             terminalUi.SetCursorVisible(true);
         }
