@@ -8,9 +8,15 @@ public sealed record SavedTodoQueryTerm(
     string Value,
     SavedTodoDateOperator DateOperator = SavedTodoDateOperator.Equal)
 {
-    public bool Matches(TodoItem todo, string projectTitle, DateOnly today) => Field switch
+    private const string Unscheduled = "none";
+
+    public bool Matches(
+        TodoItem todo,
+        string projectTitle,
+        DateOnly today,
+        bool hasScheduledAncestor = false) => Field switch
     {
-        SavedTodoQueryField.Scheduled => MatchesScheduled(todo, today),
+        SavedTodoQueryField.Scheduled => MatchesScheduled(todo, today, hasScheduledAncestor),
         SavedTodoQueryField.Tag => todo.Tags.Any(tag => string.Equals(
             tag.TrimStart('#'), Value.TrimStart('#'), StringComparison.OrdinalIgnoreCase)),
         SavedTodoQueryField.Project => projectTitle.Contains(Value, StringComparison.OrdinalIgnoreCase),
@@ -36,10 +42,19 @@ public sealed record SavedTodoQueryTerm(
         if (parsedField == SavedTodoQueryField.Scheduled)
         {
             (dateOperator, operand) = ParseDateOperator(operand);
-            if (!DateExpression.TryParse(operand, validationDate, out _))
+            if (IsUnscheduled(operand))
+            {
+                if (dateOperator != SavedTodoDateOperator.Equal)
+                {
+                    term = null!;
+                    error = "scheduled value 'none' cannot be used with <, <=, >, or >=";
+                    return false;
+                }
+            }
+            else if (!DateExpression.TryParse(operand, validationDate, out _))
             {
                 term = null!;
-                error = $"scheduled value '{operand}' must be an ISO date or relative expression such as t, t-1, w+1, or mon";
+                error = $"scheduled value '{operand}' must be none, an ISO date, or a relative expression such as t, t-1, w+1, or mon";
                 return false;
             }
         }
@@ -56,8 +71,13 @@ public sealed record SavedTodoQueryTerm(
         return true;
     }
 
-    private bool MatchesScheduled(TodoItem todo, DateOnly today)
+    private bool MatchesScheduled(TodoItem todo, DateOnly today, bool hasScheduledAncestor)
     {
+        if (IsUnscheduled(Value))
+        {
+            return todo.Schedule is null && !hasScheduledAncestor;
+        }
+
         if (todo.Schedule is null || !DateExpression.TryParse(Value, today, out var target))
         {
             return false;
@@ -72,6 +92,9 @@ public sealed record SavedTodoQueryTerm(
             _ => todo.Schedule.Date == target
         };
     }
+
+    private static bool IsUnscheduled(string value) =>
+        string.Equals(value, Unscheduled, StringComparison.OrdinalIgnoreCase);
 
     private bool MatchesPriority(TodoPriority? priority) =>
         Enum.TryParse<TodoPriority>(Value, true, out var expected) &&

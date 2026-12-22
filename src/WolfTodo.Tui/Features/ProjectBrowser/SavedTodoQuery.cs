@@ -7,8 +7,12 @@ public sealed record SavedTodoQuery(string Source, ImmutableArray<SavedTodoQuery
 {
     private static readonly DateOnly ValidationDate = new(2000, 1, 15);
 
-    public bool Matches(TodoItem todo, string projectTitle, DateOnly today) =>
-        Terms.All(term => term.Matches(todo, projectTitle, today));
+    public bool Matches(
+        TodoItem todo,
+        string projectTitle,
+        DateOnly today,
+        bool hasScheduledAncestor = false) =>
+        Terms.All(term => term.Matches(todo, projectTitle, today, hasScheduledAncestor));
 
     public static bool TryParse(string source, out SavedTodoQuery query, out string error)
     {

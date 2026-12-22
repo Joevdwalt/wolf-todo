@@ -243,14 +243,16 @@ public sealed class ProjectBrowserPresenter(Func<DateOnly>? todayProvider = null
         SavedSidebarView? savedView,
         string projectTitle,
         bool searchMatchInAncestor = false,
-        bool savedViewMatchInAncestor = false)
+        bool savedViewMatchInAncestor = false,
+        bool hasScheduledAncestor = false)
     {
         var visible = ImmutableArray.CreateBuilder<VisibleTodo>();
 
         foreach (var todo in OrderTodos(todos, sort))
         {
             var isVisibleByCompletion = showCompleted || !todo.IsCompleted;
-            var matchesSavedView = savedView is null || savedView.Query.Matches(todo, projectTitle, today);
+            var matchesSavedView = savedView is null ||
+                savedView.Query.Matches(todo, projectTitle, today, hasScheduledAncestor);
             var isEligibleInView = matchesSavedView || savedViewMatchInAncestor;
             var matchesFilter = filter.Length == 0 || MatchesFilter(todo, filter);
             var expandsSearchMatch = searchMatchInAncestor ||
@@ -266,7 +268,8 @@ public sealed class ProjectBrowserPresenter(Func<DateOnly>? todayProvider = null
                 savedView,
                 projectTitle,
                 expandsSearchMatch,
-                expandsSavedViewMatch);
+                expandsSavedViewMatch,
+                hasScheduledAncestor || todo.Schedule is not null);
             if (!isVisibleByCompletion)
             {
                 visible.AddRange(children);
@@ -439,8 +442,31 @@ public sealed class ProjectBrowserPresenter(Func<DateOnly>? todayProvider = null
         Flatten(todos, TodoSort.Source).Count(item => !item.Todo.IsCompleted);
 
     private static int CountActive(ProjectCatalog catalog, SavedSidebarView view, DateOnly today) =>
-        catalog.Projects.Sum(project => Flatten(project.Todos, TodoSort.Source).Count(item =>
-            !item.Todo.IsCompleted && view.Query.Matches(item.Todo, project.Title, today)));
+        catalog.Projects.Sum(project =>
+            DirectMatches(project.Todos, view.Query, project.Title, today).Count(todo => !todo.IsCompleted));
+
+    private static IEnumerable<TodoItem> DirectMatches(
+        IEnumerable<TodoItem> todos,
+        SavedTodoQuery query,
+        string projectTitle,
+        DateOnly today,
+        bool hasScheduledAncestor = false)
+    {
+        foreach (var todo in todos)
+        {
+            if (query.Matches(todo, projectTitle, today, hasScheduledAncestor))
+            {
+                yield return todo;
+            }
+
+            foreach (var match in DirectMatches(
+                         todo.Subtasks, query, projectTitle, today,
+                         hasScheduledAncestor || todo.Schedule is not null))
+            {
+                yield return match;
+            }
+        }
+    }
 
     private static bool HasCompletedTodos(
         ProjectRow selectedProject,
@@ -451,10 +477,8 @@ public sealed class ProjectBrowserPresenter(Func<DateOnly>? todayProvider = null
             ? catalog.Projects
             : [selectedProject.Project];
 
-        return projects.Any(project =>
-            Flatten(project.Todos, TodoSort.Source).Any(item =>
-                item.Todo.IsCompleted &&
-                (selectedProject.SavedView is null ||
-                 selectedProject.SavedView.Query.Matches(item.Todo, project.Title, today))));
+        return projects.Any(project => selectedProject.SavedView is { } view
+            ? DirectMatches(project.Todos, view.Query, project.Title, today).Any(todo => todo.IsCompleted)
+            : Flatten(project.Todos, TodoSort.Source).Any(item => item.Todo.IsCompleted));
     }
 }

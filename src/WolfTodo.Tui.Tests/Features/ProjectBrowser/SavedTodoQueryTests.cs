@@ -63,6 +63,40 @@ public sealed class SavedTodoQueryTests
     }
 
     [Theory]
+    [InlineData("scheduled:none")]
+    [InlineData("scheduled:NONE")]
+    [InlineData("scheduled:=none")]
+    public void Matches_finds_todos_without_an_own_or_inherited_schedule(string source)
+    {
+        SavedTodoQuery.TryParse(source, out var query, out _).Should().BeTrue();
+        var undated = Todo("Task");
+
+        query.Matches(undated, "Work", Today).Should().BeTrue();
+        query.Matches(undated, "Work", Today, hasScheduledAncestor: true).Should().BeFalse();
+        query.Matches(undated with { Schedule = new TodoSchedule(Today) }, "Work", Today).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Matches_combines_unscheduled_with_other_terms()
+    {
+        SavedTodoQuery.TryParse("scheduled:none tag:work", out var query, out _).Should().BeTrue();
+
+        query.Matches(Todo("Task") with { Tags = ["work"] }, "Work", Today).Should().BeTrue();
+        query.Matches(Todo("Task"), "Work", Today).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("scheduled:<none")]
+    [InlineData("scheduled:<=none")]
+    [InlineData("scheduled:>none")]
+    [InlineData("scheduled:>=none")]
+    public void TryParse_rejects_range_operators_for_unscheduled(string source)
+    {
+        SavedTodoQuery.TryParse(source, out _, out var error).Should().BeFalse();
+        error.Should().Contain("'none' cannot be used with");
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("yesterday")]
     [InlineData("due:t-1")]
