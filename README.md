@@ -324,8 +324,8 @@ launcher directory is not already on `PATH`. Set `WTODO_INSTALL_DIR` or
 `WTODO_LINK_DIR` to override either location before running the task. Re-run
 the task after updating Wolf Todo to replace the published application.
 
-The TUI remembers the selected project and todo sort between runs in a separate
-`state.json` file under the platform application-state directory. Every launch
+The TUI remembers the selected project, todo sort, and collapsed tasks between
+runs in a separate `state.json` file under the platform application-state directory. Every launch
 still opens the Todos tab with keyboard focus in its todo list. This session
 state does not modify project Markdown files or `config.toml`.
 
@@ -558,8 +558,9 @@ source, so a failed source write cannot lose the task.
 
 Nested todos start expanded in the Todos list. Press `c` on a task to collapse
 or expand its descendants, or `C` to collapse or expand all branches in the
-selected sidebar view. This display state is session-only and resets when
-project files reload. The inspector and focus card always show the complete
+selected sidebar view. Collapsed tasks stay collapsed across edits, file
+reloads, and restarts, unless renamed while the TUI is closed or moved to
+another project. The inspector and focus card always show the complete
 tree; filters and saved views initially
 reveal matching descendants through collapsed ancestors. Use `c` or `C` to collapse
 results independently; changing the query or sidebar view resets result collapse choices. The Todos list and

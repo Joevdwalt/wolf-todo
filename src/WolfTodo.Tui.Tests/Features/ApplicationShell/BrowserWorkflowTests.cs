@@ -41,7 +41,7 @@ public sealed class BrowserWorkflowTests
         result.Catalog.Projects[0].Todos[0].Title.Should().Be(started ? "Changed" : "First");
         result.State.Browser.Error.Should().Be(error);
         result.State.Browser.MarkedTodos.Contains(identity).Should().Be(!started);
-        result.State.Browser.CollapsedTodos.Contains(identity).Should().Be(!started);
+        result.State.Browser.CollapsedTodos.Should().ContainSingle().Which.Should().Be(identity);
         result.State.Browser.PendingTodoSelection.Should().BeNull();
     }
 
@@ -122,7 +122,7 @@ public sealed class BrowserWorkflowTests
 
         actual.PendingTodoSelection.Should().Be(new TodoIdentity("/work.md", 14));
         actual.MarkedTodos.Should().BeEmpty();
-        actual.CollapsedTodos.Should().BeEmpty();
+        actual.CollapsedTodos.Should().ContainSingle().Which.Should().Be(Identity);
         actual.Error.Should().BeNull();
         actual.StatusMessage.Should().Be("Todo update saved.");
     }
@@ -153,5 +153,32 @@ public sealed class BrowserWorkflowTests
 
         BrowserWorkflow.ApplyMutationResult(state, transition, TodoMutationResult.Success())
             .PendingTodoSelection.Should().Be(Identity);
+    }
+
+    [Theory]
+    [InlineData("Second", false)]
+    [InlineData("Missing", true)]
+    public void ApplySingleUpdate_follows_collapsed_tasks_when_lines_shift(string title, bool fails)
+    {
+        var fs = new MutableProjectFileSystem("/work.md", "# Work\n\n- [ ] First\n  - [ ] Child\n- [ ] Second\n");
+        var reader = new MarkdownTodoProjectReader();
+        var loader = new ProjectCatalogLoader(new MarkdownTodoProjectRepository(fs, reader));
+        var workflow = new BrowserWorkflow(loader, null, null!, () => new DateOnly(2026, 1, 1), new ProjectBrowserPresenter());
+        var config = new ApplicationConfiguration(["/work.md"], ":q");
+        var catalog = loader.Load(config.ProjectFiles);
+        var browser = BrowserState.Initial with { CollapsedTodos = [new TodoIdentity("/work.md", 3)] };
+        var identity = new TodoIdentity("/work.md", 5);
+        var expected = catalog.Projects[0].Todos[1] with { Title = title };
+        var transition = new BrowserTransition(
+            browser, BrowserOperation.ToggleCompleted, "/work.md", identity) { ExpectedTodo = expected };
+        var state = new ApplicationState(new TabHostState(new TabId("todos")), browser);
+        fs.Contents = "# Work\n\n- [ ] New\n- [ ] First\n  - [ ] Child\n- [ ] Second\n";
+
+        var result = workflow.ApplySingleUpdate(new BrowserSingleUpdateRequest(
+            state, transition, catalog, config, new ProjectTodoMutationService(fs, reader)));
+
+        if (fails) result.State.Browser.Error.Should().NotBeNullOrEmpty();
+        result.State.Browser.CollapsedTodos.Should().ContainSingle()
+            .Which.Should().Be(new TodoIdentity("/work.md", 4));
     }
 }

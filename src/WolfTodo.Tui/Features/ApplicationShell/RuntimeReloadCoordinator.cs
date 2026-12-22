@@ -37,14 +37,17 @@ public sealed class RuntimeReloadCoordinator(
 
         if (configurationReloaded || changes.ProjectFilesChanged)
         {
+            var previousCatalog = catalog;
             catalog = catalogLoader.Load(configuration.ProjectFiles);
+            state = state.FollowCatalog(previousCatalog, catalog);
             state = state with
             {
                 Browser = state.Browser with
                 {
                     ProjectIndex = SidebarIndexResolver.Resolve(selection, catalog, configuration.SidebarItems),
                     PendingTodoSelection = null,
-                    CollapsedTodos = [], ResultCollapsedTodos = [], ResultCollapseContext = null,
+                    // A reloaded configuration can change a saved view's query without renaming it.
+                    ResultCollapseContext = configurationReloaded ? null : state.Browser.ResultCollapseContext,
                     StatusMessage = null
                 }
             };

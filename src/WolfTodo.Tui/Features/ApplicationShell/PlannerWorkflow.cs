@@ -138,8 +138,7 @@ public sealed class PlannerWorkflow(
 
             if (externalResult.Started)
             {
-                catalog = catalogLoader.Load(configuration.ProjectFiles);
-                state = state with { Browser = state.Browser with { CollapsedTodos = [], ResultCollapsedTodos = [], ResultCollapseContext = null } };
+                (state, catalog) = Reload(state, catalog, configuration);
             }
 
             return externalResult.Error is null
@@ -155,7 +154,7 @@ public sealed class PlannerWorkflow(
         var expected = transition.ExpectedTodo ?? (transition.TodoIdentity is { } todoIdentity
             ? TodoTree.FindBySourceLine(catalog, todoIdentity.ProjectPath, todoIdentity.SourceLine)
             : null);
-        catalog = catalogLoader.Load(configuration.ProjectFiles);
+        (state, catalog) = Reload(state, catalog, configuration);
         var schedule = transition.ScheduleTarget == PlannerScheduleTarget.AllDay
             ? new TodoSchedule(state.Planner.SelectedDate)
             : new TodoSchedule(
@@ -180,8 +179,7 @@ public sealed class PlannerWorkflow(
                 return (Failure(state, created.Error ?? "The todo could not be created."), catalog);
             }
 
-            catalog = catalogLoader.Load(configuration.ProjectFiles);
-            state = state with { Browser = state.Browser with { CollapsedTodos = [], ResultCollapsedTodos = [], ResultCollapseContext = null } };
+            (state, catalog) = Reload(state, catalog, configuration);
             return (
                 Success(
                     state,
@@ -227,8 +225,7 @@ public sealed class PlannerWorkflow(
             return (Failure(state, result.Error ?? "The selected todo could not be updated."), catalog);
         }
 
-        catalog = catalogLoader.Load(configuration.ProjectFiles);
-        state = state with { Browser = state.Browser with { CollapsedTodos = [], ResultCollapsedTodos = [], ResultCollapseContext = null } };
+        (state, catalog) = Reload(state, catalog, configuration);
         var followedSchedule = transition.Operation switch
         {
             PlannerOperation.Schedule => schedule,
@@ -274,4 +271,10 @@ public sealed class PlannerWorkflow(
         }
     };
 
+    private (ApplicationState State, ProjectCatalog Catalog) Reload(
+        ApplicationState state, ProjectCatalog catalog, ApplicationConfiguration configuration)
+    {
+        var reloaded = catalogLoader.Load(configuration.ProjectFiles);
+        return (state.FollowCatalog(catalog, reloaded), reloaded);
+    }
 }
