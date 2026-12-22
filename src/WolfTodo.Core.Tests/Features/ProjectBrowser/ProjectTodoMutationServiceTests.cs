@@ -460,6 +460,54 @@ public sealed class ProjectTodoMutationServiceTests
         fileSystem.Contents.Should().Be(changed);
     }
 
+    [Theory]
+    [InlineData("- [ ] Parent\n", 1, "- [ ] Parent\n  - [ ] New\n")]
+    [InlineData("- [ ] Parent", 1, "- [ ] Parent\n  - [ ] New")]
+    [InlineData("- [ ] Parent\n  - note\n  - [ ] Child #tag\n    - [ ] Leaf\n- [ ] Other\n", 1,
+        "- [ ] Parent\n  - note\n  - [ ] Child #tag\n    - [ ] Leaf\n  - [ ] New\n- [ ] Other\n")]
+    [InlineData("- [ ] Parent\n  - [ ] Child\n  - [ ] Last\n", 2,
+        "- [ ] Parent\n  - [ ] Child\n    - [ ] New\n  - [ ] Last\n")]
+    [InlineData("- [ ] Parent\n\t- [ ] Child\n", 1, "- [ ] Parent\n\t- [ ] Child\n\t- [ ] New\n")]
+    [InlineData("- [ ] Parent\n    - [ ] Child\n", 1, "- [ ] Parent\n    - [ ] Child\n    - [ ] New\n")]
+    [InlineData("- [ ] Parent\n\n## Later\n", 1, "- [ ] Parent\n  - [ ] New\n\n## Later\n")]
+    [InlineData("- [ ] Parent\r\n- [ ] Other\r\n", 1, "- [ ] Parent\r\n  - [ ] New\r\n- [ ] Other\r\n")]
+    public void AddSubtask_appends_the_last_direct_child_in_one_write(string markdown, int line, string updated)
+    {
+        const string path = "/todos/work.md";
+        var parser = new MarkdownTodoProjectReader();
+        var expected = TodoTree.Enumerate(parser.Parse(path, markdown).Project!.Todos)
+            .Single(todo => todo.SourceLine == line);
+        var fileSystem = new WritableFileSystem(path, markdown);
+
+        var result = new ProjectTodoMutationService(fileSystem, parser).AddSubtask(path, expected, " New ");
+
+        result.Succeeded.Should().BeTrue();
+        result.SourceLine.Should().Be(line);
+        fileSystem.WriteCount.Should().Be(1);
+        fileSystem.Contents.Should().Be(updated);
+        TodoTree.Enumerate(parser.Parse(path, updated).Project!.Todos)
+            .Single(todo => todo.SourceLine == line).Subtasks[^1].Title.Should().Be("New");
+    }
+
+    [Theory]
+    [InlineData("- [ ] Parent\n", " ", "must not be empty")]
+    [InlineData("- [ ] Parent\n", "One\nTwo", "multiline")]
+    [InlineData("- [ ] Inserted\n- [ ] Parent\n", "New", "changed on disk")]
+    [InlineData("- [ ] Parent\n  - [ ] External\n", "New", "changed on disk")]
+    public void AddSubtask_rejects_invalid_titles_and_stale_parents(string onDisk, string title, string error)
+    {
+        const string path = "/todos/work.md";
+        var parser = new MarkdownTodoProjectReader();
+        var expected = parser.Parse(path, "- [ ] Parent\n").Project!.Todos[0];
+        var fileSystem = new WritableFileSystem(path, onDisk);
+
+        var result = new ProjectTodoMutationService(fileSystem, parser).AddSubtask(path, expected, title);
+
+        result.Succeeded.Should().BeFalse();
+        result.Error.Should().Contain(error);
+        fileSystem.Contents.Should().Be(onDisk);
+    }
+
     [Fact]
     public void ArchiveCompleted_moves_only_completed_top_level_trees_to_a_companion_file()
     {

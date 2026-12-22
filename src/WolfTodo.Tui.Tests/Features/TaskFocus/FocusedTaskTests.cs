@@ -62,6 +62,49 @@ public sealed class FocusedTaskTests
         exited.Operation.Should().Be(FocusedTaskOperation.Exit);
     }
 
+    [Theory]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void Reducer_types_shortcuts_into_the_prompt_and_adds_beneath_the_highlighted_item(int selectedLine)
+    {
+        var root = Todo(3, "Root", subtasks: [Todo(5, "Child")]);
+        var identity = new TodoIdentity("/work.md", selectedLine);
+        var state = FocusedTaskState.Create(new TodoIdentity("/work.md", 3), root) with { SelectedIdentity = identity };
+        var view = new FocusedTaskPresenter().CreateView(Catalog(root), state)!;
+        var reducer = new FocusedTaskReducer();
+
+        foreach (var character in "aj: ?a")
+        {
+            state = reducer.Reduce(state, Key(character), Bindings, view).State;
+        }
+
+        var added = reducer.Reduce(state, Key(ConsoleKey.Enter), Bindings, view);
+
+        state.CapturesInput.Should().BeTrue();
+        added.Operation.Should().Be(FocusedTaskOperation.AddSubtask);
+        added.Identity.Should().Be(identity);
+        added.ExpectedTodo!.SourceLine.Should().Be(selectedLine);
+        added.SubtaskTitle.Should().Be("j: ?a");
+    }
+
+    [Fact]
+    public void Reducer_rejects_an_empty_subtask_and_escape_closes_only_the_prompt()
+    {
+        var root = Todo(3, "Root");
+        var state = FocusedTaskState.Create(new TodoIdentity("/work.md", 3), root);
+        var view = new FocusedTaskPresenter().CreateView(Catalog(root), state)!;
+        var reducer = new FocusedTaskReducer();
+
+        var opened = reducer.ReduceAction(state, FocusedTaskAction.AddSubtask, view);
+        var rejected = reducer.Reduce(opened.State, Key(ConsoleKey.Enter), Bindings, view);
+        var cancelled = reducer.Reduce(rejected.State, Key(ConsoleKey.Escape), Bindings, view);
+
+        rejected.Operation.Should().Be(FocusedTaskOperation.None);
+        rejected.State.SubtaskPrompt!.Error.Should().Contain("must not be empty");
+        cancelled.Operation.Should().Be(FocusedTaskOperation.None);
+        cancelled.State.SubtaskPrompt.Should().BeNull();
+    }
+
     private static ProjectCatalog Catalog(TodoItem root) => new(
         [new TodoProject("Work", "/work.md", [root])],
         []);

@@ -8,4 +8,5 @@ public sealed record FocusedTaskTransition(
     FocusedTaskOperation Operation = FocusedTaskOperation.None,
     TodoIdentity? Identity = null,
     TodoTaskUpdate? Update = null,
-    TodoItem? ExpectedTodo = null);
+    TodoItem? ExpectedTodo = null,
+    string? SubtaskTitle = null);

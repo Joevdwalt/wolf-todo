@@ -212,7 +212,8 @@ public sealed class FocusedTaskRenderer(
 
         var normal =
             $"{Shortest(bindings.MoveDown)}/{Shortest(bindings.MoveUp)} ITEM  " +
-            $"{Shortest(bindings.EditTodoContent)} EDIT  {Shortest(bindings.ToggleTodo)} COMPLETE  " +
+            $"{Shortest(bindings.EditTodoContent)} EDIT  {Shortest(bindings.CreateTodo)} ADD SUBTASK  " +
+            $"{Shortest(bindings.ToggleTodo)} COMPLETE  " +
             $"{Shortest(bindings.ToggleTimer)} TIMER  {Shortest(bindings.StartPomodoro)} POMODORO  " +
             $"{Shortest(bindings.CommandMode)} COMMAND  {Shortest(bindings.CommandPalette)} ACTIONS  " +
             $"{Shortest(bindings.Back)} EXIT";
@@ -240,6 +241,7 @@ public sealed class FocusedTaskRenderer(
         TuiKeyBindings bindings)
     {
         if (view.PomodoroPrompt is not null) return PomodoroPromptRenderer.Height;
+        if (view.State.SubtaskPrompt is not null) return AddSubtaskPromptRenderer.Height;
         if (view.CommandPalette is not null)
         {
             var rows = TerminalLayout.SelectListRows(height);
@@ -265,6 +267,13 @@ public sealed class FocusedTaskRenderer(
         if (view.PomodoroPrompt is not null)
         {
             AnsiConsole.Write(PomodoroPromptRenderer.Render(view.PomodoroPrompt, theme, width));
+        }
+        else if (view.State.SubtaskPrompt is not null)
+        {
+            // Fill every row so shorter prompt text cannot leave parts of the previous frame visible.
+            // SurfaceThemeRenderer skips this for themes with a default background.
+            AnsiConsole.Write(new SurfaceRenderable(
+                AddSubtaskPromptRenderer.Render(view.State.SubtaskPrompt, theme, width), theme.Background, true));
         }
         else if (view.CommandPalette is not null)
         {

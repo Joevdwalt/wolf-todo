@@ -251,7 +251,8 @@ under `screen-dumps/` in the directory where Wolf Todo was launched. The app
 shows the exact saved path in its status message.
 
 Press `f` on a selected todo in Todos or Day Planner to open its distraction-free
-focus card. Use `j`/`k` to select the root or a subtask, `E` to edit it, Space to
+focus card. Use `j`/`k` to select the root or a subtask, `E` to edit it, `a` to
+quickly add a subtask beneath it, Space to
 toggle completion, and Escape to return. The card shows the highlighted task's
 `LINK: wt1-…` code. Timers and Pomodoros remain optional and target the
 highlighted item.

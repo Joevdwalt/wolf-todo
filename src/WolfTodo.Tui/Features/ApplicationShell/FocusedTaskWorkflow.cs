@@ -45,6 +45,10 @@ public sealed class FocusedTaskWorkflow(
                 transition.Identity.ProjectPath,
                 transition.ExpectedTodo,
                 transition.Update),
+            FocusedTaskOperation.AddSubtask when transition.SubtaskTitle is not null => mutationService.AddSubtask(
+                transition.Identity.ProjectPath,
+                transition.ExpectedTodo,
+                transition.SubtaskTitle),
             FocusedTaskOperation.ToggleCompleted => mutationService.SetCompleted(
                 transition.Identity.ProjectPath,
                 transition.ExpectedTodo,
@@ -75,8 +79,11 @@ public sealed class FocusedTaskWorkflow(
                 RootSnapshot = rootSnapshot,
                 SelectedIdentity = updatedIdentity,
                 Editor = null,
+                SubtaskPrompt = null,
                 Error = null,
-                StatusMessage = "Todo update saved."
+                StatusMessage = transition.Operation == FocusedTaskOperation.AddSubtask
+                    ? "Subtask added."
+                    : "Todo update saved."
             }
         }, catalog);
     }
@@ -167,7 +174,10 @@ public sealed class FocusedTaskWorkflow(
             StatusMessage = null,
             Editor = state.FocusedTask.Editor is null
                 ? null
-                : state.FocusedTask.Editor with { Error = error }
+                : state.FocusedTask.Editor with { Error = error },
+            SubtaskPrompt = state.FocusedTask.SubtaskPrompt is null
+                ? null
+                : state.FocusedTask.SubtaskPrompt with { Error = error }
         }
     };
 

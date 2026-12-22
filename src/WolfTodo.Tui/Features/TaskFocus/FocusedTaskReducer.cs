@@ -1,3 +1,5 @@
+using Wolf.Controls.TextBox;
+using WolfTodo.Tui.Controls;
 using WolfTodo.Tui.Features.TodoEditing;
 using WolfTodo.Tui.Features.Configuration;
 using WolfTodo.Tui.Features.ProjectBrowser;
@@ -14,6 +16,7 @@ public sealed class FocusedTaskReducer(Func<DateOnly>? todayProvider = null)
         FocusedTaskView view) => action switch
     {
         FocusedTaskAction.Edit => Edit(state, view),
+        FocusedTaskAction.AddSubtask => OpenSubtaskPrompt(state, view),
         FocusedTaskAction.EditExternal => Operate(state, view, FocusedTaskOperation.EditExternal),
         FocusedTaskAction.ToggleCompleted => Operate(state, view, FocusedTaskOperation.ToggleCompleted),
         FocusedTaskAction.JumpTop => Select(state, view, 0),
@@ -29,6 +32,11 @@ public sealed class FocusedTaskReducer(Func<DateOnly>? todayProvider = null)
         FocusedTaskView view)
     {
         state = state with { Error = null, StatusMessage = null };
+        if (state.SubtaskPrompt is not null)
+        {
+            return ReduceSubtaskPrompt(state, state.SubtaskPrompt, key);
+        }
+
         if (state.Editor is not null)
         {
             var transition = editorReducer.Reduce(state.Editor, key, bindings, view.Projects);
@@ -58,6 +66,11 @@ public sealed class FocusedTaskReducer(Func<DateOnly>? todayProvider = null)
             return Edit(state, view);
         }
 
+        if (bindings.MatchesCreateTodo(key))
+        {
+            return OpenSubtaskPrompt(state, view);
+        }
+
         if (bindings.MatchesEditTodoExternal(key))
         {
             return Operate(state, view, FocusedTaskOperation.EditExternal);
@@ -84,6 +97,44 @@ public sealed class FocusedTaskReducer(Func<DateOnly>? todayProvider = null)
 
     private FocusedTaskTransition Edit(FocusedTaskState state, FocusedTaskView view) => new(
         state with { Editor = editorReducer.EditEditor(view.SelectedItem.Todo, view.SelectedItem.Identity) });
+
+    private static FocusedTaskTransition OpenSubtaskPrompt(FocusedTaskState state, FocusedTaskView view) => new(
+        state with
+        {
+            SubtaskPrompt = new AddSubtaskPromptState(
+                TextBoxState.Create("ADD SUBTASK", true, string.Empty, true),
+                view.SelectedItem.Identity,
+                view.SelectedItem.Todo)
+        });
+
+    private static FocusedTaskTransition ReduceSubtaskPrompt(
+        FocusedTaskState state, AddSubtaskPromptState prompt, ConsoleKeyInfo key)
+    {
+        var transition = TuiControlAdapter.ReduceTextBox(prompt.Input, key);
+        if (transition.Outcome == TextBoxOutcome.Cancelled)
+        {
+            return new FocusedTaskTransition(state with { SubtaskPrompt = null });
+        }
+
+        var title = (transition.State ?? prompt.Input).Text.Trim();
+        var updated = prompt with { Input = transition.State ?? prompt.Input, Error = null };
+        if (transition.Outcome != TextBoxOutcome.Accepted)
+        {
+            return new FocusedTaskTransition(state with { SubtaskPrompt = updated });
+        }
+
+        return title.Length == 0
+            ? new FocusedTaskTransition(state with
+            {
+                SubtaskPrompt = updated with { Error = "Subtask title must not be empty." }
+            })
+            : new FocusedTaskTransition(
+                state with { SubtaskPrompt = updated },
+                FocusedTaskOperation.AddSubtask,
+                prompt.ParentIdentity,
+                ExpectedTodo: prompt.Parent,
+                SubtaskTitle: title);
+    }
 
     private static FocusedTaskTransition Operate(
         FocusedTaskState state,

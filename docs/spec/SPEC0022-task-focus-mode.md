@@ -39,12 +39,19 @@ The focus card shows `LINK: <code>` for the highlighted root task or subtask.
 The displayed location code follows selection as focus moves through the tree.
 Link indentation contracts in narrow cards to keep the label and code together.
 
+The configurable `create_todo` binding, `a` by default, opens a one-line
+`ADD SUBTASK` prompt naming the highlighted item as parent. Enter adds an open
+subtask as its last direct child and keeps the parent highlighted; Escape
+cancels without leaving focus. Empty titles, failed writes, and parents changed
+on disk show an error and keep the typed title, unless the root itself can no
+longer be resolved and focus closes.
+
 Stopwatch and linked Pomodoro actions target the highlighted item. Entering
 focus does not start either. The timer row appears only while a timer is active
 and retains the existing single-timer, switching, completion, and logging rules.
 
 Command mode and the command palette remain available. The focus palette
-contains application commands plus edit, external edit, completion, timing, and
+contains application commands plus edit, add subtask, external edit, completion, timing, and
 exit-focus actions. Tab, list, filter, sort, bulk, create, archive, project-wide,
 and planner-navigation actions remain unavailable. `:move-todo-project` moves
 the highlighted subtree and follows it as the new focused root.
@@ -77,6 +84,8 @@ available in the originating view.
    branches. Moving selection updates the open-item dot and task link; selected
    completed items retain their checkmark. The selected item and its link remain
    visible in short and narrow terminals.
+9. `a` adds a subtask beneath the highlighted root or subtask without opening
+   the editor. Shortcut keys typed in the prompt are entered as text.
 
 ## References
 
